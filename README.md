@@ -1,6 +1,6 @@
 # ROAR_Competition
 
-[ROAR Simulation Racing Series](https://roar.berkeley.edu/simulation-racing/) — Fall 2026
+[ROAR Simulation Racing Series](https://roar.berkeley.edu/simulation-racing/) — Summer to Fall 2026
 
 - Monza Map v1.1 : Best clean time 320.20s for v14 on 2026-08-21
 
@@ -16,6 +16,8 @@
 
 - Monza Map v1.1 : Best clean time 319.20s for v33 on 2026-12-04
 
+- Monza Map v1.1 : Best clean time 318.55s for v36 on 2026-12-11
+
 ## Provenance
 
 The controller evolved through discussions and simulation trials with assistance
@@ -24,7 +26,7 @@ and included tuning and contributions adapted from publicly reviewed repositorie
 
 ## ROAR Monza optimization results
 
-- Era: Summer–Fall 2026 (v1–v16 tested 2026-08-21; v17–v21 tested 2026-09; v28–v32 tested 2026-11)
+- Era: Summer–Fall 2026 (v1–v16 tested 2026-08; v17–v21 tested 2026-09; v28–v36 tested 2026-11/12)
 - Map: Monza v1.1
 - CARLA client: 0.9.12
 - Simulator: 0.9.12-dirty
@@ -55,12 +57,11 @@ and included tuning and contributions adapted from publicly reviewed repositorie
 | **v21** | **319.25 s** | 0 | Finished | Bake the TY-B steering authority (Section-1 ×1.15); 10/10 clean validation series, median 319.35 s |
 | v28 | DNF | 98–103 | Crash-loop | Kink-smoothed line + ×0.70 kink-window lookahead — falsified at the Rettifilo exit; the deterministic departure became the C3 calibration target |
 | v31 | **319.25 s** | 0 | Finished | C3 triggered drift-corrector on the Rettifilo-exit lottery site (per-waypoint profile-deviation discriminator, 1.25–1.35 s lead, capped steering-bias pulse); zero false fires; bit-identical to v21 when disarmed |
-| **v32** | **319.25 s** | 0 | Finished | Shipping candidate: extended C3 profile — gate widened 473 → 507 so the deviation baseline covers the blend-tail escape corridor; soak 6/6 clean (319.25–319.35 s), zero drag |
+| **v32** | **319.25 s** | 0 | Finished | Extended C3 profile — gate widened 473 → 507 so the deviation baseline covers the blend-tail escape corridor; soak 6/6 clean (319.25–319.35 s), zero drag |
 | **v33** | **319.20 s** | 0 | Finished | Bake the section-4 steering cap 1.45 → 1.6 with 10-pair A/B vs v32 = statistical tie at pace, 20/20 runs clean, median 319.25 s |
-| v34 | 348.4–349.25 s | 2 | Finished (crash re-drives) | Tick-1 reverse launch fix (CARLA's autobox spends ~1 s engaging from a stand at full throttle): the launch-shifted lap-1 phase departs deterministically at the zero-right-margin Rettifilo exit, t ≈ 27.1 s — not overspeed |
-| v35 | ≈349 s | 2 | Finished (crash re-drives) | Lap-gate the Section-1 authority, first form — lap 1 at base, flying laps ×1.15: the same deterministic departure (lap 1 ~141 s); proves the gate sign is inverted |
+| **v36** | **318.55 s** | 0 | Finished | Shipping candidate: lap-split Section-1 authority — lap 1 (incl. crash re-drives, which never increment lapNum) ×1.30, flying laps ×1.15; 7/7 clean, 5/5 interleaved pairs vs v33 mean −0.66 s, median 318.65 s |
 
-Best observed validated result: **319.20 seconds best print** (v33; the s4-cap screen's B side, 10/10 clean). That is an **80.8% reduction** from the starter baseline and approximately **5.2× faster**.
+Best observed validated result: **318.55 seconds best print, 318.65 seconds median** (v36; 7/7 clean, 5/5 interleaved pairs vs v33, mean −0.66 s). That is an **80.8% reduction** from the starter baseline and approximately **5.2× faster**.
 
 ## Design overview
 
@@ -71,7 +72,8 @@ unchanged competition runner):
    per simulator tick and is the only interface required by the competition
    runner; it also keeps the section state (ten calibrated ranges used for
    steering, friction, preview, and brake-recovery gain scheduling), waypoint
-   progress tracking, and launch handling. It additionally arms the C3
+   progress tracking, launch handling, and the lap-split Section-1
+   steering authority (v36). It additionally arms the C3
    triggered drift-corrector and the steer-rate limiter (both env-gated;
    kill switches `ROAR_C3_ARM=0`, `ROAR_STEER_RATE_CAP=0`).
 2. `WaypointLine.py` — the hand-built racing line with the widening
@@ -92,6 +94,26 @@ unchanged competition runner):
 7. `c3_profiles_site1.py` — the baked lap-1 deviation baseline (heading
    error and CTE per waypoint) feeding the C3 corrector's discriminator
    at the Rettifilo-exit site.
+
+
+## v34–v36: the launch campaign (2026-12)
+
+v34-36 closed the s4-cap screen (a statistical tie at pace, 20/20 clean);
+the remaining lever was the standing start.
+
+**The launch fix and its crash.** CARLA's automatic gearbox spends ~1 s
+engaging from a standing start while full throttle is commanded (~31
+ticks at v = 0); a one-tick reverse request followed by normal forward
+control forces prompt engagement adapted solution-side
+— the runner is competition-fixed. The fix restores the launch but
+shifts the lap-1 phase, which the forces a violent mid-chicane
+correction that exits 0.5–1 m right of the clean line. so lap 1 needs MORE authority than flying laps, not less.
+
+**v36 — the validated lap-split.** Lap 1 (including crash re-drives,
+which never increment lapNum) runs Section 1 at ×1.30; flying laps keep
+the validated ×1.15. Fresh-CARLA: 7/7 clean, 5/5 interleaved pairs vs
+v33 (B won all five, mean −0.66 s), median 318.65 s, lap 1 110.35 s vs
+111.0 s — the fastest validated configuration of the project.
 
 
 ## v28–v32: the reliability campaign (2026-11)

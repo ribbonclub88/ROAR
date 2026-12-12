@@ -639,17 +639,19 @@ class RoarCompetitionSolution:
         if self.current_waypoint_idx in [802, 803, 804]:
             self.previous_brake = False
 
-        # TY-B: x1.15 steering authority on section 1 (the Rettifilo
-        # chicane + exit) - rotates the car back to the straight sooner
-        # at the exit (the yaw-error zone 1000-1100 drops 5.06 -> 4.55
-        # deg). Validated 10 pairs fresh-CARLA: B won 9/9 clean pairs,
-        # paired deltas mean -0.256 s, B median 319.25 vs 319.55.
-        # LAP-GATED (v33launchl1): lap 1 runs at base authority because
-        # under the tick-1 launch fix the x1.15 chicane + exit passage
-        # deterministically departs (2 cols, lap1 ~141 s). Flying laps
-        # keep the validated x1.15.
-        if self.current_section == 1 and self.lapNum >= 2:
-            steerMultiplier *= 1.15
+        # TY-B, LAP-SPLIT (v33launchl1hi): the launch-shifted lap-1 phase
+        # forces a mid-chicane correction that eats the zero-right-margin
+        # exit (crash at t=27.1 every attempt with x1.15; crash-loop with
+        # base authority). Lap 1 (incl. crash-loop re-drives, which never
+        # increment lapNum) gets x1.30 to rotate out of the pinch; flying
+        # laps keep the validated x1.15.
+        if self.current_section == 1:
+            # TY-B: x1.15 steering authority on section 1 (the Rettifilo
+            # chicane + exit) - rotates the car back to the straight sooner
+            # at the exit (the yaw-error zone 1000-1100 drops 5.06 -> 4.55
+            # deg). Validated 10 pairs fresh-CARLA: B won 9/9 clean pairs,
+            # paired deltas mean -0.256 s, B median 319.25 vs 319.55.
+            steerMultiplier *= 1.30 if self.lapNum == 1 else 1.15
         if self.current_section == 2:
             steerMultiplier *= 1.2
         if self.current_section in [3]:
