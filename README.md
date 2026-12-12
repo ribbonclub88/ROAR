@@ -58,6 +58,7 @@ and included tuning and contributions adapted from publicly reviewed repositorie
 | **v32** | **319.25 s** | 0 | Finished | Shipping candidate: extended C3 profile — gate widened 473 → 507 so the deviation baseline covers the blend-tail escape corridor; soak 6/6 clean (319.25–319.35 s), zero drag |
 | **v33** | **319.20 s** | 0 | Finished | Bake the section-4 steering cap 1.45 → 1.6 with 10-pair A/B vs v32 = statistical tie at pace, 20/20 runs clean, median 319.25 s |
 | v34 | 348.4–349.25 s | 2 | Finished (crash re-drives) | Tick-1 reverse launch fix (CARLA's autobox spends ~1 s engaging from a stand at full throttle): the launch-shifted lap-1 phase departs deterministically at the zero-right-margin Rettifilo exit, t ≈ 27.1 s — not overspeed |
+| v35 | ≈349 s | 2 | Finished (crash re-drives) | Lap-gate the Section-1 authority, first form — lap 1 at base, flying laps ×1.15: the same deterministic departure (lap 1 ~141 s); proves the gate sign is inverted |
 
 Best observed validated result: **319.20 seconds best print** (v33; the s4-cap screen's B side, 10/10 clean). That is an **80.8% reduction** from the starter baseline and approximately **5.2× faster**.
 
