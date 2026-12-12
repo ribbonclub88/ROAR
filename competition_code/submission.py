@@ -509,6 +509,24 @@ class RoarCompetitionSolution:
         You can do whatever you want here, including apply_action() to the vehicle.
         """
         self.num_ticks += 1
+
+        # Launch fix (v10's mechanism, adapted): CARLA's automatic gearbox
+        # can spend ~1 s engaging from a standing start while full throttle
+        # is commanded (v=0 for ~31 ticks).  A one-tick reverse request
+        # followed by normal forward control forces prompt gear engagement.
+        # Solution-side only - the runner is competition-fixed.
+        if self.num_ticks == 1:
+            control = {
+                "throttle": 1.0,
+                "steer": 0.0,
+                "brake": 0.0,
+                "hand_brake": 0.0,
+                "reverse": 1,
+                "target_gear": 1,
+            }
+            await self.vehicle.apply_action(control)
+            return control
+
         self.section_stats.step()
 
         # Receive location, rotation and velocity data
